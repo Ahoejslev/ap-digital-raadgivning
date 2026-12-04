@@ -1040,9 +1040,9 @@ video{clip-path:inset(2px);mix-blend-mode:multiply}
 .ov2 .ovr span,.ov2 .ovr b{font:600 16px/24px var(--f-head);letter-spacing:var(--ls-h4);color:var(--ink)}
 .ov2 .ovr u{top:6px}
 .ov2 .ovr .osp{top:12px}
-.ov2 .ovr svg.ring{width:13px;height:13px;flex:0 0 13px;margin:0 1.5px;transition:opacity .5s}
+.ov2 .ovr svg.ring{width:13px;height:13px;flex:0 0 13px;margin:0;transition:opacity .5s}
 .ov2 .ovr.sk svg.ring{opacity:0}
-.ov2 .ovr .osub{margin-top:0;gap:0}
+.ov2 .ovr .osub{margin-top:0;gap:8px}
 .ov2 .ovr .osub p{margin:0;font:400 12px/16px var(--f-body);color:var(--body)}
 .content.anb2.r3{gap:40px}
 .anb2.r3 .head h2{max-width:327px}
@@ -1135,7 +1135,7 @@ const stepLbl=ch=>{const p=STEPN[rendering];return KAPT[ch-1]+(p?` - ${p[0]} af 
 const HCH={hent:1,loadA:1,overblik:1,anbefaling:2,klar:2,flex:3,nu:4,mail:4,partner:4,tak:4};
 const topStep=(ch,lbl)=>`<header class="top"><div class="top-step bt">${SVG.logo}<button class="hjlp" type="button" data-act="help:${HCH[rendering]||1}" aria-label="Hjælp">Hjælp ${CHEV16}</button></div><div class="bar"><i class="bt" style="width:${barW}%" data-to="${PROG[rendering]??barW}"></i></div></header>`;
 const cta=(label)=>`<footer class="cta"><button class="backbtn" data-act="back" aria-label="Tilbage">${I.back}</button><button class="btn primary" data-act="next">${label}</button></footer>`;
-const OVR=[['Danica','1.204.000 kr.',[['Kan udbetales:','5 år før pensionsalder'],['Forsikring:','Dækning ved død 2.500.000 kr.']]],['Velliv','509.000 kr.',[['Kan udbetales:','5 år før pensionsalder']]],['ATP','452.000 kr.',[]]];
+const OVR=[['Danica','1.204.000 kr.',[['Kan udbetales:','5 år før pensionsalder'],['Forsikring:','Dækning ved død 2.500.000 kr.']]],['Velliv','509.000 kr.',[['Markedsrente.<br>Udbetalingsrettighed om 3 år.<br>Overenskomst.','']]],['ATP','452.000 kr.',[]]];
 const RING13='<svg class="ring" viewBox="0 0 13 13" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.6" stroke="#2A5A5E" stroke-width="3.8"/></svg>';
 const ovbox=sk=>`<div class="ovb ov2"><div>${OVR.map((r,i)=>`<div class="ovr${sk&&i?' sk':''}${!sk&&r[2].length?' det':''}"><i class="osp"></i>${RING13}<span>${r[0]}</span><b>${r[1]}</b><u class="s1" style="width:${i===2?110:70}px"></u><u class="s2"></u>${!sk&&r[2].length?`<div class="osub">${r[2].map(d=>`<p>${d[0]} ${d[1]}</p>`).join('')}</div>`:''}</div>`).join('')}</div></div>`;
 const head=(t,p)=>`<div class="head"><h2 class="t">${t}</h2>${p?`<p class="lead">${p}</p>`:''}</div>`;
