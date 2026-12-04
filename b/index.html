@@ -424,6 +424,11 @@ p.small{font:400 14px/22px var(--f-body);color:var(--body);margin:0}
 .content.kg .head{gap:8px}
 .video.v2{background:#E6DED3;align-self:center;width:100%;max-width:327px}
 .video.v2 span{background:#E07829}
+#vview{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;animation:vvIn .25s ease}
+#vview video{width:100%;height:100%;max-width:100vw;max-height:100vh;object-fit:contain;background:#000;mix-blend-mode:normal!important;clip-path:none!important;filter:none!important;opacity:1!important}
+#vview .vx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;cursor:pointer}
+#vview .vx svg{width:16px;height:16px}
+@keyframes vvIn{from{opacity:0}}
 .video.v2.on video{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#E6DED3}
 .video.v2 span svg path{fill:#fff}
 /* Tekststile fra AP-designsystemet (Figma) */
@@ -1366,6 +1371,12 @@ function confetti(){ return;
       ctx.save();ctx.globalAlpha=Math.max(0,1-Math.max(0,e-2.6)/1.2);ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.scale(1,Math.cos(e*6+p.s));ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}
     if(e<3.9&&cv.isConnected) requestAnimationFrame(f); else cv.remove();})(t0);
 }
+function openVid(){ closeVid(); const o=document.createElement('div'); o.id='vview'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Video: Kom godt i gang');
+  o.innerHTML=`<button class="vx" type="button" aria-label="Luk video"><svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button><video src="../media/velkomstguide.mp4" poster="${IMG.ill_video2}" controls autoplay playsinline preload="auto"></video>`;
+  document.body.appendChild(o); o.querySelector('.vx').addEventListener('click',closeVid); o.addEventListener('click',e=>{if(e.target===o)closeVid();});
+  const v=o.querySelector('video'); v.addEventListener('ended',closeVid); v.addEventListener('webkitendfullscreen',closeVid); v.play().catch(()=>{});
+  if(/iPhone|iPod/.test(navigator.userAgent)&&v.webkitEnterFullscreen){ try{v.webkitEnterFullscreen();}catch(e){} } }
+function closeVid(){ const o=document.getElementById('vview'); if(!o)return; const v=o.querySelector('video'); try{v.pause();}catch(e){} o.remove(); }
 function act(a){
   const [k,v]=a.split(/:(.*)/s);
   switch(k){
@@ -1375,7 +1386,7 @@ function act(a){
     case 'done-go': { const sh=app.querySelector('.sheet'); const to=sh&&sh.dataset.to; if(!to) return closeWelcome(); hist.push(cur); render(to,0); return closeWelcome(); }
     case 'fia': return go('flex');
     case 'fd': return openFD(v);
-    case 'kgvid': { const b=app.querySelector('.screen .video.v2'); if(!b) return; const w=document.createElement('div'); w.className='video v2 on'; w.innerHTML=`<video src="../media/velkomstguide.mp4" poster="${IMG.ill_video2}" controls autoplay playsinline preload="auto" aria-label="Video: Kom godt i gang med selvbetjeningen"></video>`; b.replaceWith(w); const v=w.querySelector('video'); v.play().catch(()=>{}); return; }
+    case 'kgvid': return openVid();
     case 'tak-go': hist.push(cur); render('tak',0); return closeWelcome();
     case 'pi-go': hist.push(cur); render('pi-cookies',0); return closeWelcome();
     case 'consent': { st.consent=!st.consent; const t=app.querySelector('.screen .toggle'); if(t){t.setAttribute('aria-checked',st.consent);return;} return rerender(); }
@@ -1408,7 +1419,7 @@ function restart(){ barW=0; st=S0(); hist.length=0; closeWelcome(true); render('
 document.getElementById('restart').addEventListener('click',restart);
 if(ONSITE){const pk=document.getElementById('pick'); pk.hidden=false; pk.addEventListener('click',toStart);}
 new MutationObserver(()=>phone.classList.toggle('dim',!!app.querySelector(':scope > .backdrop:not(.closing)'))).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(app.querySelector('.drawer'))closeDrawer(); else if(app.querySelector('.sheet'))closeWelcome();});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(document.getElementById('vview')){closeVid();return;} if(app.querySelector('.drawer'))closeDrawer(); else if(app.querySelector('.sheet'))closeWelcome();});
 const start=(location.hash||'').slice(1);
 if(SCREENS[start]&&start!=='hent'){ render(start,0); } else { restart(); }
 </script>
