@@ -424,7 +424,7 @@ p.small{font:400 14px/22px var(--f-body);color:var(--body);margin:0}
 .content.kg .head{gap:8px}
 .video.v2{background:#E6DED3;align-self:center;width:100%;max-width:327px}
 .video.v2 span{background:#E07829}
-#vview{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;animation:vvIn .25s ease}
+#vview{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}
 #vview video{width:100%;height:100%;max-width:100vw;max-height:100vh;object-fit:contain;background:#000;mix-blend-mode:normal!important;clip-path:none!important;filter:none!important;opacity:1!important}
 #vview .vx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;cursor:pointer}
 #vview .vx svg{width:16px;height:16px}
@@ -1374,8 +1374,11 @@ function confetti(){ return;
 function openVid(){ closeVid(); const o=document.createElement('div'); o.id='vview'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Video: Kom godt i gang');
   o.innerHTML=`<button class="vx" type="button" aria-label="Luk video"><svg viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button><video src="../media/velkomstguide.mp4" poster="${IMG.ill_video2}" controls autoplay playsinline preload="auto"></video>`;
   document.body.appendChild(o); o.querySelector('.vx').addEventListener('click',closeVid); o.addEventListener('click',e=>{if(e.target===o)closeVid();});
-  const v=o.querySelector('video'); v.addEventListener('ended',closeVid); v.addEventListener('webkitendfullscreen',closeVid); v.play().catch(()=>{});
-  if(/iPhone|iPod/.test(navigator.userAgent)&&v.webkitEnterFullscreen){ try{v.webkitEnterFullscreen();}catch(e){} } }
+  const v=o.querySelector('video'); v.addEventListener('ended',()=>{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } closeVid(); }); v.addEventListener('webkitendfullscreen',closeVid);
+  const fsOut=()=>{ if(!(document.fullscreenElement||document.webkitFullscreenElement)){ document.removeEventListener('fullscreenchange',fsOut); document.removeEventListener('webkitfullscreenchange',fsOut); closeVid(); } };
+  document.addEventListener('fullscreenchange',fsOut); document.addEventListener('webkitfullscreenchange',fsOut);
+  try{ const r=v.requestFullscreen?v.requestFullscreen():v.webkitRequestFullscreen?v.webkitRequestFullscreen():v.webkitEnterFullscreen?v.webkitEnterFullscreen():null; if(r&&r.catch) r.catch(()=>{}); }catch(e){}
+  v.play().catch(()=>{}); }
 function closeVid(){ const o=document.getElementById('vview'); if(!o)return; const v=o.querySelector('video'); try{v.pause();}catch(e){} o.remove(); }
 function act(a){
   const [k,v]=a.split(/:(.*)/s);
