@@ -1127,7 +1127,7 @@ const topStep=(ch,lbl)=>`<header class="top"><div class="top-step"><span class="
 const cta=(label)=>`<footer class="cta"><button class="backbtn" data-act="back" aria-label="Tilbage">${I.back}</button><button class="btn primary" data-act="next">${label}</button></footer>`;
 const OVR=[['Danica','1.204.000 kr.',[['Kan udbetales: 5 år før pensionsalder<br>Forsikring: Dækning ved død 2.500.000 kr.','']]],['Velliv','509.000 kr.',[['Markedsrente.<br>Udbetalingsrettighed om 3 år.<br>Overenskomst.','']]],['ATP','452.000 kr.',[]]];
 const RING13='<svg class="ring" viewBox="0 0 13 13" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.6" stroke="#2A5A5E" stroke-width="3.8"/></svg>';
-const ovbox=sk=>`<div class="ovb ov2"><div>${OVR.map((r,i)=>`<div class="ovr${sk&&i?' sk':''}${!sk&&r[2].length?' det':''}"><i class="osp"></i>${RING13}<span>${r[0]}</span><b>${r[1]}</b><u class="s1" style="width:${i===2?110:70}px"></u><u class="s2"></u>${!sk&&r[2].length?`<div class="osub">${r[2].map(d=>`<p>${d[0]} ${d[1]}</p>`).join('')}</div>`:''}</div>`).join('')}</div></div>`;
+const ovbox=sk=>`<div class="ovb ov2"><div>${OVR.map((r,i)=>`<div class="ovr${sk?' sk':''}${!sk&&r[2].length?' det':''}"><i class="osp"></i>${RING13}<span>${r[0]}</span><b>${r[1]}</b><u class="s1" style="width:${i===2?110:70}px"></u><u class="s2"></u>${!sk&&r[2].length?`<div class="osub">${r[2].map(d=>`<p>${d[0]} ${d[1]}</p>`).join('')}</div>`:''}</div>`).join('')}</div></div>`;
 const head=(t,p)=>`<div class="head"><h2 class="t">${t}</h2>${p?`<p class="lead">${p}</p>`:''}</div>`;
 
 
