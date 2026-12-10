@@ -3014,6 +3014,17 @@ function famField(n){
     const b=p.parentElement; b.style.cursor='pointer'; b.setAttribute('role','button'); b.tabIndex=0;
     b.addEventListener('click',e=>{ e.stopPropagation(); d.remove(); });
   });
+  /* Civilstatus (Gift): dropdown uden label, "Vælg" + Anders' valgmuligheder 10/12 */
+  $$('[data-name="Input"]',n).forEach(box=>{
+    const lp=$$('p',box).find(x=>norm(x.textContent)==='Selector'); if(!lp) return;
+    const lab=box.parentElement && $$('p',box.parentElement).find(x=>norm(x.textContent)==='Label'); if(lab) lab.remove();
+    lp.textContent='Vælg';
+    const sel=document.createElement('select'); sel.className='vg-sel'; sel.setAttribute('aria-label','Civilstatus');
+    ['Vælg','Gift/registreret partner','Samlevende','Enlig'].forEach((c,i)=>{ const o=document.createElement('option'); o.textContent=c; if(!i) o.value=''; sel.appendChild(o); });
+    box.style.position='relative'; box.appendChild(sel);
+    sel.addEventListener('click',e=>e.stopPropagation());
+    sel.addEventListener('change',()=>{ lp.textContent=sel.value||'Vælg'; });
+  });
   $$('[data-name="Input"]',n).forEach(box=>{
     const lp=$$('p',box).find(x=>norm(x.textContent)==='Vælg årstal'); if(!lp) return;
     const sel=document.createElement('select'); sel.className='vg-sel'; sel.setAttribute('aria-label','Barns fødselsår');
