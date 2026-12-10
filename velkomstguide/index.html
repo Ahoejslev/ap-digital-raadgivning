@@ -3241,7 +3241,7 @@ function setupReceipt(s){
   const inner=document.createElement('div'); inner.className='inline-grid grid-cols-[max-content] grid-rows-[max-content] place-items-start leading-[0] rc-inner';
   kids.slice(1).forEach(k=>inner.appendChild(k));
   clip.appendChild(inner); g.appendChild(clip);
-  const ill=$('img',kids[4]||inner); if(ill){ const box=ill.closest('div'); box && box.classList.add('rc-pop'); }
+  const ill=$('img',kids[4]||inner); if(ill) ill.classList.add('rc-pop');
   const after=g.nextElementSibling; if(after) after.classList.add('rc-after');
   const col=g.parentElement; [...col.children].filter(c=>c!==g && c!==after).forEach(c=>c.classList.add('rc-after2'));
 }
