@@ -2941,7 +2941,11 @@ function initLand(box,lp,root){
 function addCC(box,inp){
   const chev=document.querySelector('[data-name="Input"] img'); // samme orange chevron som dropdowns
   const cc=document.createElement('label'); cc.className='vg-cc';
-  cc.innerHTML='<span>DK +45</span>'+(chev?'<img alt="" src="'+chev.getAttribute('src')+'">':'')+'<select aria-label="Landekode"><option>DK +45</option></select>';
+  cc.innerHTML='<span>DK +45</span>'+(chev?'<img alt="" src="'+chev.getAttribute('src')+'">':'')+'<select aria-label="Landekode"></select>';
+  const sel=cc.querySelector('select'), lab=cc.querySelector('span');
+  ['DK +45','SE +46','NO +47','FI +358','IS +354','DE +49','PL +48','NL +31','GB +44','ES +34','US +1'].forEach(c=>{ const o=document.createElement('option'); o.textContent=c; sel.appendChild(o); });
+  sel.addEventListener('change',()=>{ lab.textContent=sel.value; });
+  sel.addEventListener('click',e=>e.stopPropagation());
   inp.before(cc); inp.type='tel'; const pr=inp.parentElement; pr.style.display='flex'; pr.style.alignItems='center'; pr.style.flexDirection='row'; inp.style.flex='1 1 0'; inp.style.minWidth='0';
 }
 function initChecks(root){
