@@ -3257,10 +3257,14 @@ function playReceipt(s){
 let progFrac=0;
 function animProgress(s){
   const pbs=$$('[data-name="Investment/Progress/leftContent/progressbar"]',s); if(!pbs.length) return;
-  let n=0; const d=$$('p',s).find(p=>/^\d+$/.test(norm(p.textContent)) && p.nextElementSibling && /ud af/.test(p.nextElementSibling.textContent));
-  if(d) n=+norm(d.textContent); else { const b=$('.c-steps b',s); if(b) n=+b.textContent; }
-  if(!n) return;
-  const f=Math.min(1,n/7), R=x=>(0.72+(1-x)*98.56).toFixed(2)+'%';
+  /* Anders 10/12: Figma-tallene var forkerte (2 -> 5). Trin regnes ud fra det faktiske flow */
+  const k=s.dataset.key, base=k.replace(/-(udland|alert|maegler|ikke-mulig|cpr|henter|hentet|teaser|alt)$/,'');
+  const n={navn:1,kontakt:2,familie:3,alder:4,pi:5,moede:6}[base]; if(!n) return;
+  const tot=st.maegler?3:6;
+  const d=$$('p',s).find(p=>/^\d+$/.test(norm(p.textContent)) && p.nextElementSibling && /ud af/.test(p.nextElementSibling.textContent));
+  if(d){ d.textContent=n; const sps=d.nextElementSibling.querySelectorAll('span'); if(sps.length) sps[sps.length-1].textContent=tot+' steps'; }
+  $$('.c-steps',s).forEach(c=>c.innerHTML='<b>'+n+'</b> ud af '+tot+' steps');
+  const f=Math.min(1,n/tot), R=x=>(0.72+(1-x)*98.56).toFixed(2)+'%';
   pbs.forEach(pb=>{ const fill=pb.children[1]; if(!fill) return;
     fill.style.transition='none'; fill.style.right=R(progFrac); void fill.offsetWidth;
     fill.style.transition='right .9s cubic-bezier(.4,0,.2,1) .15s'; fill.style.right=R(f); });
