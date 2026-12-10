@@ -2764,6 +2764,9 @@ input.vg-in{all:unset;box-sizing:border-box;width:100%;height:46px;margin:-16px 
 .vg-sticky{position:sticky !important;align-self:flex-start;overflow:hidden}
 
 .vg-sel{-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;background:transparent;color:transparent;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:3;font-size:16px}
+.vg-cc{position:relative;display:flex;align-items:center;gap:8px;flex-shrink:0;height:46px;margin:-16px 16px -16px 0;padding-right:16px;border-right:1px solid #cecece;font:inherit;color:#1a1a1a;line-height:22px;white-space:nowrap;cursor:pointer}
+.vg-cc img{width:16px;height:16px;display:block}
+.vg-cc select{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}
 </style></head>
 <body>
 <div class="wrap"><div class="scaler" id="scaler"><div class="stage" id="stage">
@@ -2915,6 +2918,7 @@ function initInputs(root){
     if(lab && lab!==p) inp.setAttribute('aria-label',norm(lab.textContent));
     if(p){ const par=p.parentElement; p.replaceWith(inp); if(par!==box){ par.style.width='100%'; par.style.flex='1 0 0'; } }
     else box.appendChild(inp);
+    if(inp.getAttribute('aria-label')==='Mobilnummer') addCC(box,inp);
     box.addEventListener('click',()=>inp.focus());
   });
 }
@@ -2932,6 +2936,13 @@ function initLand(box,lp,root){
     $$('input.vg-in',SCR[to]).forEach(i=>{ const l=i.getAttribute('aria-label'); if(l && v[l]!==undefined && !i.value) i.value=v[l]; });
     go(to,{replace:true});
   });
+}
+/* landekode foran mobilnummer: DK +45 med chevron og skillelinje */
+function addCC(box,inp){
+  const chev=document.querySelector('[data-name="Input"] img'); // samme orange chevron som dropdowns
+  const cc=document.createElement('label'); cc.className='vg-cc';
+  cc.innerHTML='<span>DK +45</span>'+(chev?'<img alt="" src="'+chev.getAttribute('src')+'">':'')+'<select aria-label="Landekode"><option>DK +45</option></select>';
+  inp.before(cc); inp.type='tel'; const pr=inp.parentElement; pr.style.display='flex'; pr.style.alignItems='center'; pr.style.flexDirection='row'; inp.style.flex='1 1 0'; inp.style.minWidth='0';
 }
 function initChecks(root){
   $$('[data-name="Checkbox"]',root).forEach(cb=>{
