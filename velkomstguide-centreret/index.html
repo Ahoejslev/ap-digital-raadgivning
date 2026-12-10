@@ -2786,6 +2786,25 @@ input.vg-in::-webkit-contacts-auto-fill-button,input.vg-in::-webkit-credentials-
 .c-drawer.on{transform:none}
 .c-drawer-top{display:flex;justify-content:flex-end;margin-bottom:64px}
 .c-faq{border-radius:0 !important;overflow:visible !important;width:100% !important;padding:0 !important;margin:0 !important;height:auto !important;background:none !important;border:0 !important}
+
+/* kvittering-animation */
+.rc-clip{position:relative;z-index:2;clip-path:inset(10px -80px -120px -80px)}
+.rc-inner{display:inline-grid}
+.rc-play .rc-inner{animation:rcPrint 2.1s cubic-bezier(.3,.0,.25,1) both}
+@keyframes rcPrint{
+  0%{transform:translateY(-100%)}
+  12%{transform:translateY(-86%)} 16%{transform:translateY(-85%)}
+  30%{transform:translateY(-66%)} 34%{transform:translateY(-65%)}
+  50%{transform:translateY(-40%)} 54%{transform:translateY(-39%)}
+  75%{transform:translateY(-8%)}
+  88%{transform:translateY(1.2%)}
+  100%{transform:translateY(0)}}
+.rc-play .rc-pop{animation:rcPop .6s cubic-bezier(.34,1.56,.64,1) 1.9s both;transform-origin:50% 70%}
+@keyframes rcPop{0%{transform:scale(.3) rotate(-18deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.rc-play .rc-after,.rc-play .rc-after2{animation:rcUp .6s cubic-bezier(.2,.7,.2,1) 2.2s both}
+.rc-play .rc-after2{animation-delay:2.35s}
+@keyframes rcUp{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rc-play .rc-inner,.rc-play .rc-pop,.rc-play .rc-after,.rc-play .rc-after2{animation:none}}
 </style></head>
 <body class="v-center">
 <div class="wrap"><div class="scaler" id="scaler"><div class="stage" id="stage">
@@ -2841,7 +2860,7 @@ function show(k){
   if(!SCR[k]) return;
   closeHelp(); closeModal();
   if(cur) SCR[cur].classList.remove('on');
-  SCR[k].classList.add('on'); cur=k;
+  SCR[k].classList.add('on'); cur=k; if(/^kvit/.test(k)) playReceipt(SCR[k]);
   if(GUIDE.includes(k)) st.last=k;
   $('#shell').scrollTop=0;
   history.replaceState(null,'','#'+k);
@@ -3212,6 +3231,24 @@ function buildDrawer(){
 }
 function openDrawer(){ if(!cdrawer) buildDrawer(); cdrawer.scrim.classList.add('on'); cdrawer.d.classList.add('on'); }
 function closeDrawer(){ if(!cdrawer) return; cdrawer.scrim.classList.remove('on'); cdrawer.d.classList.remove('on'); }
+
+/* ===== Kvittering: bonen printes ud af slidsen (Anders 10/12) ===== */
+function setupReceipt(s){
+  const g=$('.inline-grid',s); if(!g || g.dataset.rc) return; g.dataset.rc='1';
+  const kids=[...g.children]; const slot=kids[0]; if(!slot || !/bg-\[#707070\]/.test(slot.className)) return;
+  slot.style.position='relative'; slot.style.zIndex='3';
+  const clip=document.createElement('div'); clip.className='col-1 row-1 rc-clip';
+  const inner=document.createElement('div'); inner.className='inline-grid grid-cols-[max-content] grid-rows-[max-content] place-items-start leading-[0] rc-inner';
+  kids.slice(1).forEach(k=>inner.appendChild(k));
+  clip.appendChild(inner); g.appendChild(clip);
+  const ill=$('img',kids[4]||inner); if(ill){ const box=ill.closest('div'); box && box.classList.add('rc-pop'); }
+  const after=g.nextElementSibling; if(after) after.classList.add('rc-after');
+  const col=g.parentElement; [...col.children].filter(c=>c!==g && c!==after).forEach(c=>c.classList.add('rc-after2'));
+}
+function playReceipt(s){
+  setupReceipt(s);
+  s.classList.remove('rc-play'); void s.offsetWidth; s.classList.add('rc-play');
+}
 
 /* Anders 10/12: AP-logo i topnav fører tilbage til start */
 $$('[data-name="Top navigation"] [data-name="Logo"]').forEach(l=>{ l.style.cursor='pointer'; l.setAttribute('role','link'); l.setAttribute('aria-label','Til forsiden'); l.addEventListener('click',e=>{ e.stopPropagation(); restartAt(st.maegler?'forside-maegler':'forside'); }); });
