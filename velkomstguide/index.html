@@ -2852,7 +2852,7 @@ const ACT={
   '*':{
     'Tilbage':back,
     'Luk':()=>modal('m-luk'),
-    'Luk hjælp':closeHelp,
+    'Luk hjælp':()=>closeHelp(true),
     '__help':openHelp,
     '__close':closeModal,
     'OK':closeModal,
@@ -3054,9 +3054,9 @@ function initSlider(root){
 }
 
 /* hjælp / FAQ-panel */
-let help=null, help_sticky=false;
+let help=null, help_sticky=false, help_top='';
 function openHelp(){
-  if(help) return closeHelp();
+  if(help) return closeHelp(true);
   const s=SCR[cur]; const hb0=s && $('.vg-helpbtn',s); if(!hb0) return;
   let intro=hb0.closest('[data-name="Investment/Progress/Intro_version2"]')||hb0; if(intro===hb0) while(intro && intro!==s && !/rounded-\[16px\]/.test(intro.className)) intro=intro.parentElement;
   if(!intro || intro===s) return;
@@ -3065,7 +3065,13 @@ function openHelp(){
   const iw=intro.getBoundingClientRect().width/(window.SCALE||1);
   intro.replaceWith(wrap); wrap.append(faq,intro); intro.classList.add('help-intro');
   if(intro.classList.contains('vg-sticky')){ wrap.classList.add('vg-sticky'); wrap.style.top=intro.style.top; wrap.style.height=intro.style.height; intro.classList.remove('vg-sticky'); intro.style.height='auto'; faq.style.height='100%'; faq.style.overflowY='auto'; help_sticky=true; }
-  faq.style.flex='0 0 565px'; intro.style.flex='0 0 '+Math.round(iw)+'px'; wrap.style.flex='0 0 '+(565+Math.round(iw))+'px';
+  help_top=intro.style.top; intro.style.top='0'; intro.style.height='100%';
+  const IW=Math.round(iw);
+  faq.style.flex='0 0 0px'; faq.style.minWidth='0'; faq.style.overflowX='hidden'; intro.style.flex='0 0 '+IW+'px'; wrap.style.flex='0 0 '+IW+'px';
+  faq.style.transition=wrap.style.transition='flex-basis .45s cubic-bezier(.2,.7,.2,1)';
+  faq.firstElementChild && (faq.style.opacity='0');
+  faq.style.transition+=', opacity .3s ease .1s';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ faq.style.flexBasis='565px'; wrap.style.flexBasis=(565+IW)+'px'; faq.style.opacity='1'; }));
   const hb=$('.vg-helpbtn',intro); let lk=null;
   if(hb && TPL.faqLuk){ const x=document.createElement('div'); x.innerHTML=TPL.faqLuk; lk=x.firstElementChild; lk.dataset.act='Luk hjælp'; hb.style.display='none'; hb.after(lk); }
   // spørgsmål -> svar
@@ -3074,9 +3080,11 @@ function openHelp(){
     item.style.cursor='pointer';
     item.addEventListener('click',()=>{ const nx=item.nextElementSibling; if(nx && nx.classList.contains('faq-a')){nx.remove();return;}
       const a=document.createElement('div'); a.className='faq-a'; a.innerHTML=TPL.answers[i]||''; item.after(a); }); });
-  help={wrap,intro,hb,lk};
+  help={wrap,intro,hb,lk,faq,IW};
 }
-function closeHelp(){ if(!help) return; const {wrap,intro,hb,lk}=help; intro.classList.remove('help-intro'); if(help_sticky){ intro.classList.add('vg-sticky'); intro.style.height=wrap.style.height; help_sticky=false; } wrap.replaceWith(intro); if(hb) hb.style.display=''; if(lk) lk.remove(); help=null; }
+function closeHelp(anim){ if(!help) return;
+  if(anim===true){ const {wrap,faq,IW}=help; if(wrap.dataset.closing) return; wrap.dataset.closing='1'; faq.style.opacity='0'; faq.style.flexBasis='0px'; wrap.style.flexBasis=IW+'px'; setTimeout(()=>closeHelp(),460); return; }
+  const {wrap,intro,hb,lk}=help; intro.classList.remove('help-intro'); intro.style.top=help_top; intro.style.flex=''; if(help_sticky){ intro.classList.add('vg-sticky'); intro.style.height=wrap.style.height; help_sticky=false; } wrap.replaceWith(intro); if(hb) hb.style.display=''; if(lk) lk.remove(); help=null; }
 
 /* video */
 function playVideo(){ $('#vid').hidden=false; const v=$('#videl'); v.currentTime=0; v.play().catch(()=>{}); }
