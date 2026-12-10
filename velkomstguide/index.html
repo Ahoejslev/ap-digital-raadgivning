@@ -3146,5 +3146,7 @@ $('#menuBtn').addEventListener('click',()=>{menu.hidden=!menu.hidden;});
 Object.values(SCR).forEach(sc=>{ sc.classList.add('on'); try{ layoutScreen(sc); }catch(err){ console.error(err); } sc.classList.remove('on'); });
 const h=location.hash.slice(1); show(SCR[h]?h:'forside');
 })();
+/* Anders 10/12: ingen Luk-knap i topnavigationen */
+document.querySelectorAll('[data-name="Top navigation"] [data-act="Luk"]').forEach(e=>{ const b=e.closest('[data-name="Button"]')||e; b.style.display='none'; });
 </script>
 </body></html>
