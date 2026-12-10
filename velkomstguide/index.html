@@ -3144,6 +3144,8 @@ initRadios(SCR.familie); initSlider(SCR.alder);
 /* Anders 10/12: ingen Description-hjælpetekster; Label/Selector på familie-cpr som civilstatus-dropdown */
 $$('p').forEach(p=>{ if(norm(p.textContent)==='Description') p.remove(); });
 initFam(SCR['familie-cpr']);
+/* Anders 10/12: AP-logo i topnav fører tilbage til start */
+$$('[data-name="Top navigation"] [data-name="Logo"]').forEach(l=>{ l.style.cursor='pointer'; l.setAttribute('role','link'); l.setAttribute('aria-label','Til forsiden'); l.addEventListener('click',e=>{ e.stopPropagation(); restartAt(st.maegler?'forside-maegler':'forside'); }); });
 /* mellemrum i '1 ud af 7 steps' */
 $$('p').filter(p=>/^ud af/.test(norm(p.textContent))).forEach(p=>p.insertBefore(document.createTextNode('\u00a0'),p.firstChild));
 const vc=$('[data-name="Cards/Invest/Factbox"]',SCR.video); if(vc){ vc.dataset.act='__play'; }
