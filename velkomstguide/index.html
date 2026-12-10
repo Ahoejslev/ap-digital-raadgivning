@@ -2762,6 +2762,8 @@ input.vg-in{all:unset;box-sizing:border-box;width:100%;height:100%;font:inherit;
 .vg-head{position:sticky;top:0;z-index:20;background:#f6f3ee}
 .vg-headband{position:sticky !important;top:0;z-index:20}
 .vg-sticky{position:sticky !important;align-self:flex-start;overflow:hidden}
+
+.vg-sel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:3;font-size:16px}
 </style></head>
 <body>
 <div class="wrap"><div class="scaler" id="scaler"><div class="stage" id="stage">
@@ -2900,7 +2902,11 @@ function mark(root,k){
 /* ---------- formularer ---------- */
 function initInputs(root){
   $$('[data-name="Input"]',root).forEach(box=>{
-    if(box.querySelector('img')) return;           // dropdown med chevron
+    if(box.querySelector('img')){                  // dropdown med chevron
+      const lp=$$('p',box).find(x=>/^(Danmark|Tyskland)$/.test(norm(x.textContent)));
+      if(lp) initLand(box,lp,root);
+      return;
+    }
     if(/border-disabled/.test(box.className)) return;  // deaktiveret felt (fx By)
     const ps=$$('p',box); const p=ps[ps.length-1];
     const inp=document.createElement('input'); inp.className='vg-in'; inp.type='text';
@@ -2910,6 +2916,21 @@ function initInputs(root){
     if(p){ const par=p.parentElement; p.replaceWith(inp); if(par!==box){ par.style.width='100%'; par.style.flex='1 0 0'; } }
     else box.appendChild(inp);
     box.addEventListener('click',()=>inp.focus());
+  });
+}
+/* Land-dropdown: Danmark = navn, Tyskland = navn-udland (de to tilstande i Figma) */
+function initLand(box,lp,root){
+  const sel=document.createElement('select'); sel.className='vg-sel'; sel.setAttribute('aria-label','Land');
+  ['Danmark','Tyskland'].forEach(c=>{ const o=document.createElement('option'); o.textContent=c; sel.appendChild(o); });
+  sel.value=norm(lp.textContent);
+  box.style.position='relative'; box.style.cursor='pointer'; box.appendChild(sel);
+  sel.addEventListener('change',()=>{
+    const from=cur, to=sel.value==='Danmark'?'navn':'navn-udland';
+    sel.value=norm(lp.textContent);
+    if(to===from) return;
+    const v={}; $$('input.vg-in',SCR[from]).forEach(i=>{ const l=i.getAttribute('aria-label'); if(l) v[l]=i.value; });
+    $$('input.vg-in',SCR[to]).forEach(i=>{ const l=i.getAttribute('aria-label'); if(l && v[l]!==undefined && !i.value) i.value=v[l]; });
+    go(to,{replace:true});
   });
 }
 function initChecks(root){
