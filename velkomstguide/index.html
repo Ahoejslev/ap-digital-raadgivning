@@ -2912,10 +2912,13 @@ function initInputs(root){
       if(lp) initLand(box,lp,root);
       return;
     }
-    if(/border-disabled/.test(box.className)) return;  // deaktiveret felt (fx By)
+    if(/border-disabled/.test(box.className)){        // By: Anders 10/12 vil kunne skrive i feltet
+      box.style.borderColor='#cecece'; box.style.color='#1a1a1a';
+      const fld=box.parentElement; if(fld) $$('p',fld).forEach(q=>{ if(!box.contains(q)) q.style.color='#555555'; });
+    }
     const ps=$$('p',box); const p=ps[ps.length-1];
     const inp=document.createElement('input'); inp.className='vg-in'; inp.type='text';
-    inp.value=p?norm(p.textContent):'';
+    inp.value=p?norm(p.textContent):''; if(box.style.color) inp.style.color=box.style.color;
     const lab=box.parentElement && box.parentElement.querySelector('p');
     if(lab && lab!==p) inp.setAttribute('aria-label',norm(lab.textContent));
     if(p){ const par=p.parentElement; p.replaceWith(inp); if(par!==box){ par.style.width='100%'; par.style.flex='1 0 0'; } }
@@ -3114,6 +3117,9 @@ function layoutScreen(s){
 Object.entries(SCR).forEach(([k,s])=>{ initInputs(s); initChecks(s); mark(s,k); });
 Object.entries(MDL).forEach(([k,m])=>mark(m,k));
 initRadios(SCR.familie); initSlider(SCR.alder);
+/* Anders 10/12: ingen Description-hjælpetekster; Label/Selector på familie-cpr som civilstatus-dropdown */
+$$('p').forEach(p=>{ if(norm(p.textContent)==='Description') p.remove(); });
+initFam(SCR['familie-cpr']);
 /* mellemrum i '1 ud af 7 steps' */
 $$('p').filter(p=>/^ud af/.test(norm(p.textContent))).forEach(p=>p.insertBefore(document.createTextNode('\u00a0'),p.firstChild));
 const vc=$('[data-name="Cards/Invest/Factbox"]',SCR.video); if(vc){ vc.dataset.act='__play'; }
