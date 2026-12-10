@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/Notifications/Notice">
+<g id="Vector">
+<path d="M12 23C18.0751 23 23 18.0751 23 12C23 5.92487 18.0751 1 12 1C5.92487 1 1 5.92487 1 12C1 18.0751 5.92487 23 12 23Z" fill="#FFC043"/>
+<path d="M12 6.3C12.3866 6.3 12.7 6.6134 12.7 7V13.75C12.7 14.1366 12.3866 14.45 12 14.45C11.6134 14.45 11.3 14.1366 11.3 13.75V7C11.3 6.6134 11.6134 6.3 12 6.3Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M12 18C12.5523 18 13 17.5523 13 17C13 16.4477 12.5523 16 12 16C11.4477 16 11 16.4477 11 17C11 17.5523 11.4477 18 12 18Z" fill="white"/>
+</g>
+</g>
+</svg>
