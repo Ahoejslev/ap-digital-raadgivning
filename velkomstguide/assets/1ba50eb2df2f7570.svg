@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon/Add">
+<g id="Vector">
+<path d="M8 0C8.49092 0 8.88889 0.397969 8.88889 0.888889V15.1111C8.88889 15.602 8.49092 16 8 16C7.50908 16 7.11111 15.602 7.11111 15.1111V0.888889C7.11111 0.397969 7.50908 0 8 0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E07829"/>
+<path d="M16 8C16 8.49092 15.602 8.88889 15.1111 8.88889L0.888889 8.88889C0.39797 8.88889 -2.14588e-08 8.49092 0 8C2.14588e-08 7.50908 0.39797 7.11111 0.888889 7.11111L15.1111 7.11111C15.602 7.11111 16 7.50908 16 8Z" fill-rule="evenodd" clip-rule="evenodd" fill="#E07829"/>
+</g>
+</g>
+</svg>
