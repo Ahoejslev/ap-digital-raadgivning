@@ -2969,9 +2969,44 @@ function initRadios(root){
       else { t.innerHTML=orig.get(i); const n=t.firstElementChild; n.style.borderColor='#7e7e7e';
         const rb=n.querySelector('button'); if(rb && TPL.radioPressed){ const x=document.createElement('div'); x.innerHTML=TPL.radioPressed; rb.replaceWith(x.firstElementChild); } }
       const n=t.firstElementChild; n.dataset.idx=i; n.dataset.sel='1'; row.replaceWith(n);
+      initFam(n);
     });
     $$('[data-name="Selectors"]',g).forEach(r=>r.style.cursor='pointer');
     g.style.cursor='pointer';
+  });
+}
+
+/* børnenes fødselsår: årstal-dropdown + Slet */
+function initFam(n){
+  const model=$$('p',n).filter(p=>norm(p.textContent)==='Slet').map(p=>p.closest('[data-name="Dropdown"]')).find(Boolean);
+  const modelHTML=model && model.outerHTML;
+  const add=$$('p',n).find(p=>norm(p.textContent)==='Tilføj endnu et barn');
+  if(add && modelHTML){
+    let a=add; while(a.parentElement && norm(a.parentElement.textContent)==='Tilføj endnu et barn') a=a.parentElement;
+    a.style.cursor='pointer'; a.setAttribute('role','button'); a.tabIndex=0;
+    a.addEventListener('click',e=>{ e.stopPropagation();
+      const last=$$('[data-name="Dropdown"]',n).pop(); const t=document.createElement('div'); t.innerHTML=modelHTML; const d=t.firstElementChild;
+      if(last) last.after(d); else a.before(d);
+      $$('.vg-sel',d).forEach(x=>x.remove()); $$('p',d).forEach(p=>{ if(/^\d{4}$/.test(norm(p.textContent))) p.textContent='Vælg årstal'; });
+      famField(d);
+    });
+  }
+  famField(n);
+}
+function famField(n){
+  $$('p',n).filter(p=>norm(p.textContent)==='Slet').forEach(p=>{
+    const d=p.closest('[data-name="Dropdown"]'); if(!d) return;
+    const b=p.parentElement; b.style.cursor='pointer'; b.setAttribute('role','button'); b.tabIndex=0;
+    b.addEventListener('click',e=>{ e.stopPropagation(); d.remove(); });
+  });
+  $$('[data-name="Input"]',n).forEach(box=>{
+    const lp=$$('p',box).find(x=>norm(x.textContent)==='Vælg årstal'); if(!lp) return;
+    const sel=document.createElement('select'); sel.className='vg-sel'; sel.setAttribute('aria-label','Barns fødselsår');
+    const o0=document.createElement('option'); o0.textContent='Vælg årstal'; o0.value=''; sel.appendChild(o0);
+    for(let y=new Date().getFullYear(); y>=2000; y--){ const o=document.createElement('option'); o.textContent=y; sel.appendChild(o); }
+    box.style.position='relative'; box.appendChild(sel);
+    sel.addEventListener('click',e=>e.stopPropagation());
+    sel.addEventListener('change',()=>{ lp.textContent=sel.value||'Vælg årstal'; });
   });
 }
 
@@ -3038,7 +3073,7 @@ function layoutScreen(s){
     let row=intro.parentElement; while(row.parentElement && row.parentElement!==root) row=row.parentElement;
     const rowTop=cls(row,'top')??125, rowLeft=cls(row,'left')??24;
     row.classList.remove('absolute'); row.style.position='relative'; row.style.left='0'; row.style.top='0';
-    row.style.margin=Math.max(0,rowTop-(headH||99))+'px 0 0 '+rowLeft+'px'; row.style.paddingBottom='48px';
+    row.style.margin=Math.max(0,rowTop-(headH||99))+'px 0 0 '+rowLeft+'px'; row.style.paddingBottom='48px'; row.style.height='auto';
     root.style.height='auto'; root.style.minHeight='var(--vh)';
     intro.classList.add('vg-sticky'); intro.style.top=rowTop+'px'; intro.style.height='calc(var(--vh) - '+(rowTop+24)+'px)';
     $$('*',intro).forEach(e=>{ if(/(^|\s)h-\[8\d\dpx\]/.test(e.className)) e.style.height='100%'; });
