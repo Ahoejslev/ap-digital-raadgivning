@@ -2872,9 +2872,9 @@ const ACT={
   'moede':{'Vælg':pick,'Afslut velkomstguiden':finish},
   'moede-alt':{'Afslut velkomstguiden':finish},
   'moede-teaser':{'Book rådgivning':()=>go('moede'),'Fortsæt uden at booke rådgivning':()=>{st.booked=false;finish();}},
-  'kvit-booket':{'Gå videre til Min Pension':()=>go('akt-afsluttet')},
-  'kvit-ikke':{'Gå videre til Min Pension':()=>go('akt-afsluttet')},
-  'kvit-maegler':{'Gå videre til Min Pension':()=>go('akt-afsluttet')},
+  'kvit-booket':{'Gå videre til Min Pension':()=>restartAt('forside')},
+  'kvit-ikke':{'Gå videre til Min Pension':()=>restartAt('forside')},
+  'kvit-maegler':{'Gå videre til Min Pension':()=>restartAt('forside-maegler')},
   'm-luk':{'Fortsæt velkomsguiden':closeModal,'Luk velkomsguiden':()=>{closeModal();go('akt-igang');}},
   'm-afslut':{'Ja, afslut':()=>{closeModal();go(st.started?'akt-igang':'akt-underskrift');},'Nej, forstæt':closeModal},
 };
@@ -3148,5 +3148,7 @@ const h=location.hash.slice(1); show(SCR[h]?h:'forside');
 })();
 /* Anders 10/12: ingen Luk-knap i topnavigationen */
 document.querySelectorAll('[data-name="Top navigation"] [data-act="Luk"]').forEach(e=>{ const b=e.closest('[data-name="Button"]')||e; b.style.display='none'; });
+/* Anders 10/12: flowet slutter ved kvitteringen og starter forfra (nulstiller alt) */
+function restartAt(k){ history.replaceState(null,'',location.pathname+'#'+k); location.reload(); }
 </script>
 </body></html>
