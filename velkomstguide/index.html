@@ -3264,8 +3264,11 @@ function animProgress(s){
   const d=$$('p',s).find(p=>/^\d+$/.test(norm(p.textContent)) && p.nextElementSibling && /ud af/.test(p.nextElementSibling.textContent));
   if(d){ d.textContent=n; const sps=d.nextElementSibling.querySelectorAll('span'); if(sps.length) sps[sps.length-1].textContent=tot+' steps'; }
   $$('.c-steps',s).forEach(c=>c.innerHTML='<b>'+n+'</b> ud af '+tot+' steps');
-  const f=Math.min(1,n/tot), R=x=>(0.72+(1-x)*98.56).toFixed(2)+'%';
+  const f=Math.min(1,n/tot);
   pbs.forEach(pb=>{ const fill=pb.children[1]; if(!fill) return;
+    /* Anders 10/12: samme luft (2px) rundt om fyldet og runde ender i begge sider */
+    const W=pb.offsetWidth||144, R=x=>(2+(W-4)*(1-x)).toFixed(1)+'px';
+    fill.style.top=fill.style.bottom=fill.style.left='2px'; fill.style.borderRadius='999px';
     fill.style.transition='none'; fill.style.right=R(progFrac); void fill.offsetWidth;
     fill.style.transition='right .9s cubic-bezier(.4,0,.2,1) .15s'; fill.style.right=R(f); });
   progFrac=f;
