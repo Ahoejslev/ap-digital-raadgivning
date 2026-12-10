@@ -3078,8 +3078,10 @@ function openHelp(){
   const qs=$$('p',faq).filter(p=>/^(Hvorfor|Kan jeg|Hvor kan)/.test(norm(p.textContent)));
   qs.forEach((p,i)=>{ let item=p; while(item.parentElement && item.parentElement!==faq && !item.querySelector('img')) item=item.parentElement;
     item.style.cursor='pointer';
-    item.addEventListener('click',()=>{ const nx=item.nextElementSibling; if(nx && nx.classList.contains('faq-a')){nx.remove();return;}
-      const a=document.createElement('div'); a.className='faq-a'; a.innerHTML=TPL.answers[i]||''; item.after(a); }); });
+    const ic=item.querySelector('img'); const plusSrc=ic&&ic.getAttribute('src');
+    const MINUS="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h18' stroke='%23e07829' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E";
+    item.addEventListener('click',()=>{ const nx=item.nextElementSibling; if(nx && nx.classList.contains('faq-a')){nx.remove(); if(ic) ic.setAttribute('src',plusSrc); return;}
+      const a=document.createElement('div'); a.className='faq-a'; a.innerHTML=TPL.answers[i]||''; item.after(a); if(ic) ic.setAttribute('src',MINUS); }); });
   help={wrap,intro,hb,lk,faq,IW};
 }
 function closeHelp(anim){ if(!help) return;
