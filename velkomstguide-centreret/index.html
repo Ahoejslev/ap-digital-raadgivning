@@ -2860,7 +2860,7 @@ function show(k){
   if(!SCR[k]) return;
   closeHelp(); closeModal();
   if(cur) SCR[cur].classList.remove('on');
-  SCR[k].classList.add('on'); cur=k; if(/^kvit/.test(k)) playReceipt(SCR[k]);
+  SCR[k].classList.add('on'); cur=k; animProgress(SCR[k]); if(/^kvit/.test(k)) playReceipt(SCR[k]);
   if(GUIDE.includes(k)) st.last=k;
   $('#shell').scrollTop=0;
   history.replaceState(null,'','#'+k);
@@ -3250,10 +3250,23 @@ function playReceipt(s){
   s.classList.remove('rc-play'); void s.offsetWidth; s.classList.add('rc-play');
 }
 
+/* progressbar animerer fra forrige trin til det nye (Anders 10/12) */
+let progFrac=0;
+function animProgress(s){
+  const pbs=$$('[data-name="Investment/Progress/leftContent/progressbar"]',s); if(!pbs.length) return;
+  let n=0; const d=$$('p',s).find(p=>/^\d+$/.test(norm(p.textContent)) && p.nextElementSibling && /ud af/.test(p.nextElementSibling.textContent));
+  if(d) n=+norm(d.textContent); else { const b=$('.c-steps b',s); if(b) n=+b.textContent; }
+  if(!n) return;
+  const f=Math.min(1,n/7), R=x=>(0.72+(1-x)*98.56).toFixed(2)+'%';
+  pbs.forEach(pb=>{ const fill=pb.children[1]; if(!fill) return;
+    fill.style.transition='none'; fill.style.right=R(progFrac); void fill.offsetWidth;
+    fill.style.transition='right .9s cubic-bezier(.4,0,.2,1) .15s'; fill.style.right=R(f); });
+  progFrac=f;
+}
 /* Anders 10/12: AP-logo i topnav fører tilbage til start */
 $$('[data-name="Top navigation"] [data-name="Logo"]').forEach(l=>{ l.style.cursor='pointer'; l.setAttribute('role','link'); l.setAttribute('aria-label','Til forsiden'); l.addEventListener('click',e=>{ e.stopPropagation(); restartAt(st.maegler?'forside-maegler':'forside'); }); });
 /* mellemrum i '1 ud af 7 steps' */
-$$('p').filter(p=>/^ud af/.test(norm(p.textContent))).forEach(p=>p.insertBefore(document.createTextNode('\u00a0'),p.firstChild));
+$$('p').filter(p=>/^ud af/.test(norm(p.textContent))).forEach(p=>{ const sp=p.querySelector('span'); if(sp) sp.textContent='\u00a0'+sp.textContent.replace(/^\s+/,''); else p.insertBefore(document.createTextNode('\u00a0'),p.firstChild); });
 const vc=$('[data-name="Cards/Invest/Factbox"]',SCR.video); if(vc){ vc.dataset.act='__play'; }
 /* Ledige tider er et billede i Figma: 5 klikbare rækker lagt ovenpå */
 ['moede'].forEach(k=>{ const im=$$('img',SCR[k]).find(i=>/59d5e39cdf6c7965/.test(i.src)); if(!im) return;
