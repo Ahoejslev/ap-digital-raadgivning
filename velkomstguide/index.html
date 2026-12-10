@@ -2773,6 +2773,19 @@ input.vg-in{all:unset;box-sizing:border-box;width:100%;height:46px;margin:-16px 
 .vg-cb-on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23e07829' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;background-size:90% !important;background-position:center !important;background-repeat:no-repeat !important}
 
 input.vg-in::-webkit-contacts-auto-fill-button,input.vg-in::-webkit-credentials-auto-fill-button{visibility:hidden;display:none !important;pointer-events:none}
+
+/* centreret variant */
+.c-label{font-family:var(--font\/family\/body),Inter,sans-serif;font-size:14px;line-height:22px;color:#1a1a1a;margin:9px 0 3px;width:100%}
+.c-h3{font-family:var(--font\/family\/title),'Inter Tight',sans-serif !important;font-size:28px !important;line-height:40px !important;font-weight:600 !important;letter-spacing:.98px !important}
+.c-steps{font-family:var(--font\/family\/body),Inter,sans-serif;font-size:12px;line-height:16px;color:#555;white-space:nowrap;margin:0}
+.c-steps b{font-family:var(--font\/family\/title),'Inter Tight',sans-serif;font-weight:600;letter-spacing:.408px}
+.c-prog{position:relative !important;width:144px !important;height:12px !important;flex-shrink:0}
+.c-scrim{position:absolute;inset:0;background:rgba(26,26,26,.3);opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:40}
+.c-scrim.on{opacity:1;pointer-events:auto}
+.c-drawer{position:absolute;top:24px;right:24px;bottom:24px;width:655px;background:#fff;border-radius:16px;z-index:41;box-sizing:border-box;padding:32px 48px;overflow-y:auto;transform:translateX(calc(100% + 32px));transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.c-drawer.on{transform:none}
+.c-drawer-top{display:flex;justify-content:flex-end;margin-bottom:64px}
+.c-faq{width:100% !important;padding:0 !important;margin:0 !important;height:auto !important;background:none !important;border:0 !important}
 </style></head>
 <body>
 <div class="wrap"><div class="scaler" id="scaler"><div class="stage" id="stage">
@@ -3059,6 +3072,7 @@ function initSlider(root){
 let help=null;
 const HELP_W=565, HELP_MS=500, HELP_EASE='cubic-bezier(.4,0,.2,1)';
 function openHelp(){
+  if(CENTER){ if(cdrawer && cdrawer.d.classList.contains('on')) closeDrawer(); else openDrawer(); return; }
   if(help) return closeHelp(true);
   const s=SCR[cur]; const hb0=s && $('.vg-helpbtn',s); if(!hb0) return;
   let intro=hb0.closest('[data-name="Investment/Progress/Intro_version2"]')||hb0; if(intro===hb0) while(intro && intro!==s && !/rounded-\[16px\]/.test(intro.className)) intro=intro.parentElement;
@@ -3090,7 +3104,7 @@ function openHelp(){
   clip.offsetWidth; // tving layout før animation
   requestAnimationFrame(()=>{ clip.style.width=HELP_W+'px'; intro.style.borderTopLeftRadius='0'; intro.style.borderBottomLeftRadius='0'; });
 }
-function closeHelp(anim){ if(!help) return;
+function closeHelp(anim){ if(typeof CENTER!=='undefined' && CENTER){ closeDrawer(); return; } if(!help) return;
   const h=help;
   const done=()=>{ h.clip.remove(); h.intro.style.borderTopLeftRadius=''; h.intro.style.borderBottomLeftRadius=''; h.intro.style.transition=''; if(h.hb) h.hb.style.display=''; if(h.lk) h.lk.remove(); if(help===h) help=null; };
   if(anim!==true){ done(); return; }
@@ -3144,6 +3158,61 @@ initRadios(SCR.familie); initSlider(SCR.alder);
 /* Anders 10/12: ingen Description-hjælpetekster; Label/Selector på familie-cpr som civilstatus-dropdown */
 $$('p').forEach(p=>{ if(norm(p.textContent)==='Description') p.remove(); });
 initFam(SCR['familie-cpr']);
+/* ===== Variant: centreret indhold uden venstreboks (Anders 10/12, Figma 7531:7764 + hjælp 7539:9822) ===== */
+const CENTER=document.body.classList.contains('v-center');
+let cdrawer=null;
+function centerLayout(){
+  Object.entries(SCR).forEach(([k,s])=>{
+    const intro=$('.vg-sticky',s); if(!intro) return;
+    const row=intro.parentElement; const right=[...row.children].find(c=>c!==intro); if(!right) return;
+    const ps=$$('p',intro).map(p=>norm(p.textContent));
+    const title=ps.find(t=>t && !/^(Få hjælp|ud af.*|\d+)$/.test(t)) || '';
+    const n=ps.find(t=>/^\d+$/.test(t)) || '';
+    const prog=$('[data-name="Investment/Progress/leftContent/progressbar"]',intro);
+    // indhold: centreret kolonne
+    intro.style.display='none';
+    Object.assign(row.style,{justifyContent:'center',marginLeft:'0',width:'100%',gap:'0'});
+    const hp=$('p',right);
+    if(hp){
+      const lab=document.createElement('p'); lab.className='c-label'; lab.textContent=title;
+      hp.parentElement.insertBefore(lab,hp); hp.classList.add('c-h3');
+    }
+    // topnavigation: "N ud af 7 steps" + progressbar til venstre, "Få hjælp" til højre
+    const nav=$('[data-name="Top navigation"]',s); if(!nav) return;
+    const tp=$$('p',nav).find(p=>norm(p.textContent)==='Din velkomstguide');
+    if(tp){
+      const st=document.createElement('p'); st.className='c-steps'; st.innerHTML='<b>'+n+'</b> ud af 7 steps';
+      tp.replaceWith(st);
+      if(prog){ const pc=prog.cloneNode(true); pc.classList.add('c-prog'); st.after(pc); }
+    }
+    const rightNav=nav.children[1];
+    const hb=$('.vg-helpbtn',intro);
+    if(rightNav && hb){ [...rightNav.children].forEach(c=>c.style.display='none'); const c=hb.cloneNode(true); c.style.display=''; rightNav.appendChild(c); }
+  });
+}
+function buildDrawer(){
+  const stage=$('#stage');
+  const scrim=document.createElement('div'); scrim.className='c-scrim';
+  const d=document.createElement('div'); d.className='c-drawer'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Få hjælp');
+  const top=document.createElement('div'); top.className='c-drawer-top';
+  if(TPL.faqLuk){ const x=document.createElement('div'); x.innerHTML=TPL.faqLuk; const lk=x.firstElementChild; lk.dataset.act='Luk hjælp'; top.appendChild(lk); }
+  const t=document.createElement('div'); t.innerHTML=TPL.faq; const faq=t.firstElementChild; faq.classList.add('c-faq');
+  // tekst som i Figma 7539:9822
+  $$('p',faq).forEach(p=>{ if(/^Hvorfor skal jeg afgive samtykke til Gode råd/.test(norm(p.textContent))) p.textContent='Hvorfor skal jeg afgive samtykke til elektronisk kontakt?'; });
+  d.append(top,faq);
+  stage.append(scrim,d);
+  scrim.addEventListener('click',()=>closeHelp(true));
+  const qs=$$('p',faq).filter(p=>/^(Hvorfor|Kan jeg|Hvor kan)/.test(norm(p.textContent)));
+  const MINUS="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h18' stroke='%23e07829' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E";
+  qs.forEach((p,i)=>{ let item=p; while(item.parentElement && item.parentElement!==faq && !item.querySelector('img')) item=item.parentElement;
+    item.style.cursor='pointer'; const ic=item.querySelector('img'); const plusSrc=ic&&ic.getAttribute('src');
+    item.addEventListener('click',()=>{ const nx=item.nextElementSibling; if(nx && nx.classList.contains('faq-a')){nx.remove(); if(ic) ic.setAttribute('src',plusSrc); return;}
+      const a=document.createElement('div'); a.className='faq-a'; a.innerHTML=TPL.answers[i]||''; item.after(a); if(ic) ic.setAttribute('src',MINUS); }); });
+  cdrawer={scrim,d};
+}
+function openDrawer(){ if(!cdrawer) buildDrawer(); cdrawer.scrim.classList.add('on'); cdrawer.d.classList.add('on'); }
+function closeDrawer(){ if(!cdrawer) return; cdrawer.scrim.classList.remove('on'); cdrawer.d.classList.remove('on'); }
+
 /* Anders 10/12: AP-logo i topnav fører tilbage til start */
 $$('[data-name="Top navigation"] [data-name="Logo"]').forEach(l=>{ l.style.cursor='pointer'; l.setAttribute('role','link'); l.setAttribute('aria-label','Til forsiden'); l.addEventListener('click',e=>{ e.stopPropagation(); restartAt(st.maegler?'forside-maegler':'forside'); }); });
 /* mellemrum i '1 ud af 7 steps' */
@@ -3193,6 +3262,7 @@ menu.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return;
 $('#menuBtn').addEventListener('click',()=>{menu.hidden=!menu.hidden;});
 
 Object.values(SCR).forEach(sc=>{ sc.classList.add('on'); try{ layoutScreen(sc); }catch(err){ console.error(err); } sc.classList.remove('on'); });
+if(CENTER) centerLayout();
 const h=location.hash.slice(1); show(SCR[h]?h:'forside');
 })();
 /* Anders 10/12: ingen Luk-knap i topnavigationen */
