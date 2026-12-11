@@ -3275,6 +3275,13 @@ function animProgress(s){
 }
 /* Anders 10/12: AP-logo i topnav fører tilbage til start */
 $$('[data-name="Top navigation"] [data-name="Logo"]').forEach(l=>{ l.style.cursor='pointer'; l.setAttribute('role','link'); l.setAttribute('aria-label','Til forsiden'); l.addEventListener('click',e=>{ e.stopPropagation(); restartAt(st.maegler?'forside-maegler':'forside'); }); });
+/* Kunde 11/12: kun ét telefonnummer og én mail -> fjern 'Andet telefonnummer' */
+$$('.scr').forEach(sc=>{ const a=$$('input.vg-in',sc).find(i=>i.getAttribute('aria-label')==='Andet telefonnummer'); const m=$$('input.vg-in',sc).find(i=>i.getAttribute('aria-label')==='Mobilnummer'); if(!a||!m) return;
+  let el=a; while(el.parentElement && !el.parentElement.contains(m)) el=el.parentElement; el.remove();
+  const ma=$$('input.vg-in',sc).find(i=>i.getAttribute('aria-label')==='Mail arbejde'), mp=$$('input.vg-in',sc).find(i=>i.getAttribute('aria-label')==='Mail privat');
+  if(ma&&mp){ let e2=ma; while(e2.parentElement && !e2.parentElement.contains(mp)) e2=e2.parentElement; e2.remove();
+    let box=mp; while(box.parentElement && !$$('p',box).some(q=>norm(q.textContent)==='Mail privat')) box=box.parentElement;
+    $$('p',box).filter(q=>norm(q.textContent)==='Mail privat').forEach(q=>q.textContent='Mail'); mp.setAttribute('aria-label','Mail'); } });
 /* mellemrum i '1 ud af 7 steps' */
 $$('p').filter(p=>/^ud af/.test(norm(p.textContent))).forEach(p=>{ const sp=p.querySelector('span'); if(sp) sp.textContent='\u00a0'+sp.textContent.replace(/^\s+/,''); else p.insertBefore(document.createTextNode('\u00a0'),p.firstChild); });
 const vc=$('[data-name="Cards/Invest/Factbox"]',SCR.video); if(vc){ vc.dataset.act='__play'; }
