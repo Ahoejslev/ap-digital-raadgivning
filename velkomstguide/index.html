@@ -2808,6 +2808,12 @@ input.vg-in::-webkit-contacts-auto-fill-button,input.vg-in::-webkit-credentials-
 /* lodret divider efter logo i topnavigationen (Figma Divider, roteret) */
 [data-name="Top navigation"] [data-node-id="5004:150"],[data-name="Top navigation"] [data-name="Divider"]{border-left:1px solid #e0e0e0}
 [data-name="Top navigation"] [data-node-id="5004:150"] img,[data-name="Top navigation"] [data-name="Divider"] img{display:none}
+
+/* fuld skærm-version */
+body.v-full{overflow:hidden;background:#f6f3ee}
+body.v-full .wrap{padding:0}
+body.v-full .scaler{margin:0;overflow:hidden}
+body.v-full .stage{border-radius:0;box-shadow:none}
 </style></head>
 <body>
 <div class="wrap"><div class="scaler" id="scaler"><div class="stage" id="stage">
@@ -3310,7 +3316,11 @@ document.addEventListener('keydown',e=>{
 $('#layer-bg').addEventListener('click',closeModal);
 
 /* skalering: 1440px-design tilpasses vinduets bredde */
-function fit(){ const w=Math.min(1,(document.documentElement.clientWidth-40)/1440); window.SCALE=w; const sc=$('#scaler'), stg=$('#stage'); sc.style.width=(1440*w)+'px'; sc.style.height=(900*w)+'px'; stg.style.transform='scale('+w+')'; stg.style.transformOrigin='top left'; document.documentElement.style.setProperty('--vh','900px'); }
+function fit(){ if(document.body.classList.contains('v-full')){ /* Anders 17/12: fylder hele vinduet, skalerer med bredden */
+    const W=document.documentElement.clientWidth, Hh=window.innerHeight, w=W/1440, H=Math.ceil(Hh/w); window.SCALE=w;
+    const sc=$('#scaler'), stg=$('#stage'); sc.style.width=W+'px'; sc.style.height=Hh+'px'; stg.style.height=H+'px'; stg.style.transform='scale('+w+')'; stg.style.transformOrigin='top left';
+    document.documentElement.style.setProperty('--vh',H+'px'); return; }
+  const w=Math.min(1,(document.documentElement.clientWidth-40)/1440); window.SCALE=w; const sc=$('#scaler'), stg=$('#stage'); sc.style.width=(1440*w)+'px'; sc.style.height=(900*w)+'px'; stg.style.transform='scale('+w+')'; stg.style.transformOrigin='top left'; document.documentElement.style.setProperty('--vh','900px'); }
 window.addEventListener('resize',fit); fit();
 
 /* skærmoversigt (kun til test) */
