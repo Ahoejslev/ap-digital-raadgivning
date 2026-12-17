@@ -2814,6 +2814,7 @@ body.v-full{overflow:hidden;background:#f6f3ee}
 body.v-full .wrap{padding:0}
 body.v-full .scaler{margin:0;overflow:hidden}
 body.v-full .stage{border-radius:0;box-shadow:none}
+body.v-full #app{margin:0 auto}
 </style></head>
 <body>
 <div class="wrap"><div class="scaler" id="scaler"><div class="stage" id="stage">
@@ -3317,8 +3318,8 @@ $('#layer-bg').addEventListener('click',closeModal);
 
 /* skalering: 1440px-design tilpasses vinduets bredde */
 function fit(){ if(document.body.classList.contains('v-full')){ /* Anders 17/12: fylder hele vinduet, skalerer med bredden */
-    const W=document.documentElement.clientWidth, Hh=window.innerHeight, w=W/1440, H=Math.ceil(Hh/w); window.SCALE=w;
-    const sc=$('#scaler'), stg=$('#stage'); sc.style.width=W+'px'; sc.style.height=Hh+'px'; stg.style.height=H+'px'; stg.style.transform='scale('+w+')'; stg.style.transformOrigin='top left';
+    const W=document.documentElement.clientWidth, Hh=window.innerHeight, w=W/1600, H=Math.ceil(Hh/w); window.SCALE=w; /* 17/12: lidt mindre zoom (1600 i stedet for 1440) */
+    const sc=$('#scaler'), stg=$('#stage'); sc.style.width=W+'px'; sc.style.height=Hh+'px'; stg.style.height=H+'px'; stg.style.width='1600px'; stg.style.transform='scale('+w+')'; stg.style.transformOrigin='top left';
     document.documentElement.style.setProperty('--vh',H+'px'); return; }
   const w=Math.min(1,(document.documentElement.clientWidth-40)/1440); window.SCALE=w; const sc=$('#scaler'), stg=$('#stage'); sc.style.width=(1440*w)+'px'; sc.style.height=(900*w)+'px'; stg.style.transform='scale('+w+')'; stg.style.transformOrigin='top left'; document.documentElement.style.setProperty('--vh','900px'); }
 window.addEventListener('resize',fit); fit();
